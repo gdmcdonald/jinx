@@ -22,7 +22,8 @@ function getShortlink() {
     if (hostname.includes('github.io') && CONFIG.repoName) {
         const parts = pathname.split('/');
         if (parts.length >= 3 && parts[1] === CONFIG.repoName) {
-            return parts[2].replace(/\/$/, '').toLowerCase();
+            // Join everything after the repo name so nested slugs (my/docs) survive
+            return parts.slice(2).join('/').replace(/\/$/, '').toLowerCase();
         }
         return '';
     }
@@ -44,9 +45,23 @@ const redirectEntry = REDIRECTS_LOWER[shortlink];
 
 let redirectUrl;
 if (redirectEntry) {
+    // Pass incoming query params and #fragment through to the destination.
+    // Incoming params override any of the same name already in the stored URL.
     redirectUrl = getRedirectUrl(redirectEntry);
+    try {
+        const dest = new URL(redirectUrl);
+        new URLSearchParams(window.location.search).forEach((value, key) => {
+            dest.searchParams.set(key, value);
+        });
+        if (window.location.hash && !dest.hash) dest.hash = window.location.hash;
+        redirectUrl = dest.toString();
+    } catch (e) {
+        // Stored URL isn't absolute/parseable — redirect to it unchanged
+    }
 } else {
-    // No match — send to directory search so user can find what they wanted
+    // No match — send to directory search so user can find what they wanted.
+    // Incoming query params are deliberately dropped: the slug was wrong, so
+    // the params were probably meant for somewhere else too.
     const base = window.location.hostname.includes('github.io') && CONFIG.repoName
         ? `/${CONFIG.repoName}/`
         : '/';

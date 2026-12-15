@@ -16,7 +16,7 @@ let currentSearchTerm = '';
 function getCurrentDomain() {
     const hostname = window.location.hostname;
     if (hostname.includes('github.io')) {
-        return hostname + '/links';
+        return hostname + '/' + CONFIG.repoName;
     }
     return hostname;
 }
@@ -26,7 +26,7 @@ function getShortlinkUrl(shortcut) {
     const protocol = window.location.protocol;
     
     if (hostname.includes('github.io')) {
-        return `${protocol}//${hostname}/links/${shortcut}`;
+        return `${protocol}//${hostname}/${CONFIG.repoName}/${shortcut}`;
     }
     return `${protocol}//${hostname}/${shortcut}`;
 }

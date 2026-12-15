@@ -10,6 +10,8 @@ Navigate directly to a shortlink to be redirected:
 
 - `jinx.fyi/shortcut` — redirects to the destination URL
 
+Query parameters and `#fragments` pass through to the destination: `jinx.fyi/shortcut?ref=email` → `https://example.com/?ref=email`. If the destination already has a parameter of the same name, the one on the shortlink wins. If the shortlink doesn't exist you're sent to the directory search instead, and any parameters are dropped.
+
 ## Searching the directory
 
 Visit [jinx.fyi](https://jinx.fyi) to browse all links. Search supports fuzzy matching and separator-insensitive queries (e.g. "my things", "my-things", and "mything" all find `my/things`). Powered by [MiniSearch](https://github.com/lucaong/minisearch) (MIT licence), self-hosted in `src/minisearch.js`.
